@@ -1,6 +1,13 @@
 vim-instant-markdown
 ====================
 
+This is a fork of
+[instant-markdown/vim-instant-markdown](https://github.com/instant-markdown/vim-instant-markdown).
+It adds a separate preview page for each Vim instance, which requires the Go
+server, [instant-markdown-d](https://github.com/cwarden/instant-markdown-d).
+See [Multiple Vim Instances](#multiple-vim-instances). With the Node.js
+server, the fork behaves like the upstream plugin.
+
 [![open collective badge](https://opencollective.com/instant-markdown/tiers/backer/badge.svg?label=backer&color=brightgreen)](https://opencollective.com/instant-markdown/)
 
 
@@ -23,15 +30,26 @@ Installation
 ------------
 **Quick start** (assuming you have all the necessary dependencies):
 
-- [Install Node.js](https://nodejs.org/en/download)
-- Install the mini-server by running either:
+- Install a mini-server by running one of:
 
-  - `[sudo] npm -g install instant-markdown-d`
+  - for the Go server, which shows each Vim instance in its own browser page
+    (requires [Go](https://go.dev/dl/)):
 
-  or the following command for the Python mini-server (which also requires
-  [pandoc][pandoc] to render markdown):
+    `go install github.com/cwarden/instant-markdown-d/cmd/instant-markdown-d@latest`
 
-  - `pip install --user smdv`
+  - for the Node.js server (requires [Node.js](https://nodejs.org/en/download)):
+
+    `[sudo] npm -g install instant-markdown-d`
+
+  - for the Python mini-server (which also requires [pandoc][pandoc] to render
+    markdown):
+
+    `pip install --user smdv`
+
+  The plugin runs the first `instant-markdown-d` on your `PATH`. `go install`
+  puts the Go server in `$(go env GOPATH)/bin`, so that directory has to be on
+  your `PATH`. `instant-markdown-d --version` prints `instant-markdown-d (Go)`
+  for the Go server.
 
 * Add the following to your `.vimrc`, depending on the plugin manager of your
   choice:
@@ -39,13 +57,17 @@ Installation
   - [vim-plug][plug]
 
     ```vim
-    Plug 'instant-markdown/vim-instant-markdown', {'for': 'markdown', 'do': 'npm install'}
+    Plug 'cwarden/vim-instant-markdown', {'for': 'markdown'}
     ```
+
+    Add `'do': 'npm install'` to the options to have vim-plug install the
+    Node.js server in the plugin directory. The plugin uses that copy only
+    when no `instant-markdown-d` is on your `PATH`.
 
   - [Vundle][vundle]
 
     ```vim
-    Plugin 'instant-markdown/vim-instant-markdown'
+    Plugin 'cwarden/vim-instant-markdown'
     ```
   - Vim8 built-in package manager (Execute the following command instead of adding it to `.vimrc`)
 
@@ -53,7 +75,7 @@ Installation
     # NOTE:
     # 1. Please check you have git installed.
     # 2. Please replace * with a package name you want.
-    git clone https://github.com/instant-markdown/vim-instant-markdown.git ~/.vim/pack/*/start/
+    git clone https://github.com/cwarden/vim-instant-markdown.git ~/.vim/pack/*/start/
 	```
 
 **Detailed instructions**
@@ -61,7 +83,7 @@ Installation
 - If you're on Linux, ensure the following packages are installed:
   - `xdg-utils`
   - `curl`
-  - `nodejs` (Ensure that you are using a recent stable version. [Install `node` using `n` if needed][n].)
+  - `nodejs`, if you use the Node.js server (Ensure that you are using a recent stable version. [Install `node` using `n` if needed][n].)
 - If you're on Windows, you will need into install [cURL][curl] and put it on your `%PATH%`.
 - If you do not use a plugin manager, copy the
   [`ftplugin/markdown/instant-markdown.vim`](ftplugin/markdown/instant-markdown.vim)
@@ -70,7 +92,8 @@ Installation
 - Open a markdown file in Vim and enjoy!
 
 **Arch-based distributions**
-- There is a package available on the AUR that installs the plugin:
+- There is a package available on the AUR that installs the upstream plugin,
+  which does not have the change for [multiple Vim instances](#multiple-vim-instances):
     - [vim-instant-markdown](https://aur.archlinux.org/packages/vim-instant-markdown)
 
 Configuration
@@ -99,6 +122,19 @@ After installing the plugin, execute [`:help vim-instant-markdown`](./doc/vim-in
 to read more about what the different configuration options imply.
 
 
+Multiple Vim Instances
+----------------------
+
+With the Go server, [instant-markdown-d](https://github.com/cwarden/instant-markdown-d),
+each Vim instance previews in its own browser page. The plugin starts the
+server with `--session` and `--pid` set to the process id of the Vim
+instance, and sends its requests to `http://localhost:8090/s/<pid>`. Closing
+one Vim instance ends only its own preview.
+
+The Node.js server ignores the session. With it, all Vim instances share one
+page, and closing the last markdown buffer of any instance ends the preview
+for all of them.
+
 Supported Platforms
 -------------------
 
@@ -121,7 +157,7 @@ FAQ
   `InstantMarkdownDPath`.
    - Try to launch with Vim and [vim-plug][plug] as follows:
      - [Install vim-plug](https://github.com/junegunn/vim-plug?tab=readme-ov-file#installation)
-     - Download this [minimal.vimrc](https://raw.githubusercontent.com/instant-markdown/vim-instant-markdown/master/doc/minimal.vimrc).
+     - Download this [minimal.vimrc](https://raw.githubusercontent.com/cwarden/vim-instant-markdown/main/doc/minimal.vimrc).
        (Optional: This minimal file, installs under `/tmp`. Adjust paths from `/tmp` if needed).
      - Run `vim -u minimal.vimrc +PlugInstall +qall`
      - Open any markdown file as `vim -u vim -u minimal.vimrc my_markdown_file.md` and this plugin should activate.

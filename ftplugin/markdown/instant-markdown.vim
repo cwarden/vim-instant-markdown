@@ -100,9 +100,21 @@ function! s:winasync(cmd, stdinLines)
     exec 'silent !start /b cmd /c ' . command
 endfu
 
+" The Go server (https://github.com/cwarden/instant-markdown-d) shows each
+" Vim instance in its own page. The page is a session of the server, which
+" this Vim instance identifies by its process id. The Node.js server ignores
+" the path and shows every Vim instance in the same page.
+function! s:serverUrl()
+    let url = 'http://localhost:'.g:instant_markdown_port
+    if !g:instant_markdown_python
+        let url .= '/s/'.getpid()
+    endif
+    return url
+endfu
+
 function! s:refreshView()
     let bufnr = expand('<bufnr>')
-    call s:systemasync("curl -X PUT -T - http://localhost:".g:instant_markdown_port,
+    call s:systemasync("curl -X PUT -T - ".s:serverUrl(),
                 \ s:bufGetLines(bufnr))
 endfu
 
@@ -128,6 +140,9 @@ function! s:startDaemon(initialMDLines)
         if exists('g:instant_markdown_theme')
             let argv .= ' --theme '.g:instant_markdown_theme
         endif
+        " The session ends when this Vim instance exits, even if it exits
+        " without running its autocommands.
+        let argv .= ' --session '.getpid().' --pid '.getpid()
     endif
     if exists('g:instant_markdown_browser')
         let argv .= " --browser '".g:instant_markdown_browser."'"
@@ -158,7 +173,15 @@ function! s:popBuffer(bufnr)
 endfu
 
 function! s:killDaemon()
-    call s:systemasync("curl -X DELETE -w 'exit status: %{http_code}' http://localhost:".g:instant_markdown_port, [])
+    let cmd = "curl -s -m 2 -X DELETE -w 'exit status: %{http_code}' ".s:serverUrl()
+    if has('win32') || has('win64')
+        call s:systemasync(cmd, [])
+    else
+        " Wait for the request to finish. A preview started right after this
+        " one, as when editing another file in the same window, would
+        " otherwise be the one that is ended.
+        call s:system(cmd . s:shell_redirect, '')
+    endif
 endfu
 
 function! s:bufGetLines(bufnr)
@@ -304,7 +327,7 @@ function! s:ResolveExecutable(...) abort
   endif
 
   if l:exec == -1
-    echoerr "Node.js server instant-markdown-d is unavailable. See https://github.com/instant-markdown/instant-markdown-d for installation instructions"
+    echoerr "instant-markdown-d is unavailable. See https://github.com/cwarden/vim-instant-markdown for installation instructions"
   endif
 
   return l:exec

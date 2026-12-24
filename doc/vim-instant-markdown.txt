@@ -43,31 +43,39 @@ used while previewing are the same as those GitHub uses!
 
 Quick start (assuming you have all the necessary dependencies):
 
-*   Install the Node.js mini-server by running either:
+*   Install a mini-server by running one of the following. For the Go server,
+    which shows each Vim instance in its own browser page:
+>
+      go install github.com/cwarden/instant-markdown-d/cmd/instant-markdown-d@latest
+<
+    for the Node.js mini-server:
 >
       [sudo] npm -g install instant-markdown-d
 <
-    alternatively for the Python mini-server :
+    for the Python mini-server:
 >
       pip install --user smdv
 <
+    The plugin runs the first `instant-markdown-d` on your `PATH`. `go install`
+    puts the Go server in `$(go env GOPATH)/bin`, so that directory has to be
+    on your `PATH`.
 
 *   Add the following to your `.vimrc`, depending on the plugin manager of your
     choice:
     *   vim-plug (https://github.com/junegunn/vim-plug)
 >
-            Plug 'instant-markdown/vim-instant-markdown', {'for': 'markdown', 'do': 'npm install'}
+            Plug 'cwarden/vim-instant-markdown', {'for': 'markdown'}
 <
     *   Vundle (https://github.com/gmarik/Vundle.vim)
 >
-            Plugin 'instant-markdown/vim-instant-markdown'
+            Plugin 'cwarden/vim-instant-markdown'
 <
     *   Vim8 built-in package manager (Execute the following command instead of adding it to `.vimrc`)
 >
            # NOTE:
            # 1. Please check you have git installed.
            # 2. Please replace * with a package name you want.
-           git clone https://github.com/instant-markdown/vim-instant-markdown.git ~/.vim/pack/*/start/
+           git clone https://github.com/cwarden/vim-instant-markdown.git ~/.vim/pack/*/start/
 <
 
 Detailed instructions
@@ -75,7 +83,8 @@ Detailed instructions
 -   If you're on Linux, ensure the following packages are installed:
     -   `xdg-utils`
     -   `curl`
-    -   `nodejs` (Ensure that you are using a recent stable version.
+    -   `nodejs`, if you use the Node.js server (Ensure that you are using a
+	recent stable version.
 	[Install `node` using `n`  if needed: https://github.com/tj/n .])
 -   If you're on Windows, you will need into install cURL
     (<http://curl.haxx.se/download.html>) and put it on your `%PATH%`.
@@ -89,11 +98,14 @@ Detailed instructions
 ------------------------------------------------------------------------------
 2.1 ONE SHOT INSTALLATION OF INSTANT-MARKDOWN-D       *:InstantMarkdownDPath*
 
-The server *instant-markdown-d* can also be installed using vim-plug
+The Node.js server *instant-markdown-d* can also be installed using vim-plug
 as:
 >
-   Plug 'instant-markdown/vim-instant-markdown', {'for': 'markdown', 'do': 'npm install'}
+   Plug 'cwarden/vim-instant-markdown', {'for': 'markdown', 'do': 'npm install'}
 <
+This installs the server in the plugin directory. The plugin uses that copy
+only when no `instant-markdown-d` is on your `PATH`.
+
 The command resolves the path to instant-markdown-d path. This is useful if
 the tool is installed locally along with the plugin directory.
 
